@@ -8,7 +8,7 @@ const AppContext = React.createContext();
 
 const initialState = {
   loading: false,
-  cart: cartItems,
+  cart: cartItems, // стартуем с локальных данных
   total: 0,
   amount: 0,
 };
@@ -37,10 +37,18 @@ export const AppProvider = ({ children }) => {
     try {
       const response = await fetch(url);
       const data = await response.json();
-      dispatch({ type: "DISPLAY_ITEMS", payload: data });
+
+      // если сервер реально вернул товары — берём их
+      if (Array.isArray(data) && data.length > 0) {
+        dispatch({ type: "DISPLAY_ITEMS", payload: data });
+      } else {
+        // если вернул какую-то фигню или пусто — оставляем локальные
+        dispatch({ type: "DISPLAY_ITEMS", payload: cartItems });
+      }
     } catch (error) {
-      console.log(error);
-      dispatch({ type: "DISPLAY_ITEMS", payload: [] });
+      console.log("Fetch error, use local data instead", error);
+      // если API не работает — просто показываем локальные данные
+      dispatch({ type: "DISPLAY_ITEMS", payload: cartItems });
     }
   };
 
